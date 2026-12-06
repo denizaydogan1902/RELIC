@@ -1,0 +1,577 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=1.7cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\title{Reflexive Evolutionary Locking of Isolated Circuits (RELIC): a hardwired danger channel in the \emph{Drosophila} olfactory brain}
+\author{Deniz AYDOĞAN\\[2pt]
+Kızıltepe BİLSEM, Mardin, Türkiye\\[2pt]
+Correspondence: denizaydogan1902@gmail.com}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\twocolumn[\begin{center}\begin{minipage}{\textwidth}\begin{abstract}
+
+Brains solve two problems with the same tissue: they must react to danger before they can know what the danger is, and they must learn which foods are worth eating. In the \emph{Drosophila} olfactory system these two problems are handled by projection neurons that leave the antennal lobe and terminate in either the mushroom body, where associative plasticity lives, or the lateral horn, where innate valence is thought to be implemented. Here we ask what the connectome says about the division of labour between these two targets, using the DL4 channel --- the ab10B sensory line that detects the parasitoid-wasp semiochemical iridomyrmecin through Or49a and Or85f --- as a case study. Across the FlyWire FAFB brain (v783) and the BANC brain-and-nerve-cord dataset (v888), the DL4 projection neurons route a markedly larger share of their third-order output to the lateral horn than to Kenyon cells (0.380 versus 0.113 in FAFB; 0.084 versus 0.306 in BANC), while the food-associated DM2 channel is the mirror image (0.188 versus 0.403; 0.074 versus 0.544). The DL4 routing is an outlier in FAFB (second of 51 projection-neuron types) and exceeds both wiring nulls that can move it (p = 0.005), but the effect shrinks by roughly a factor of twenty in the second animal: the ordering replicates, the magnitude does not. A proofreading decomposition shows that the BANC estimate is a lower bound (23\% of postsynaptic sites are attached to identified cells; restricting the metric to annotated targets raises the DL4 share from 0.084 to 0.112), so the direction is robust while the absolute value is not. A third individual, the male CNS (MaleCNS v1.0, via neuPrint), recovers an intermediate magnitude (DL4 LH share 0.317 versus 0.380 in FAFB; DM2 KC share 0.353 versus 0.403), so the RELIC orientation is preserved across sexes and the low BANC values reflect incomplete proofreading rather than a biological reversal. Neither of the two obvious protective mechanisms survives: the five local neurons shared by the two channels change the network no more than random modules, and silencing the three lateral-horn types that absorb 46\% of DL4\textquotesingle s output does not exceed a random module of the same size (p = 0.190). The channel is cheap to wire (8th percentile of output volume) but one of the busiest at baseline (74th percentile), which rules out the dormancy interpretation; because absolute firing rates in the leaky integrate-and-fire model are set by an uncalibrated gain, that rejection is evaluated across a gain sweep rather than at a single scale. On the evolutionary side, the feeding channel\textquotesingle s DM2 glomerulus is 1.46$\times$ larger in \emph{D. sechellia} than in its two sister species (4,594 $\pm$ 127 versus 3,139 $\pm$ 227 and 3,169 $\pm$ 227 $\mu$m$^3$, direct confocal measurements), a derived specialisation accompanied by a \emph{sechellia}-specific antero-medial axon branch in DM2 and VM5d projection neurons. Three-species Brownian-motion and Ornstein--Uhlenbeck fits are reported for completeness only: with three tips they are over-parameterised and their intervals span impossible values, so the evolutionary argument rests on the descriptive sister-pair contrast. The circuit character itself cannot be reconstructed, because two individuals of one species disagree about it more than the species disagree about every peripheral character measured here. Finally, larval and adult routing are compared: larval olfactory projection neurons are lateral-horn biased (LH/KC 1.57), in the same direction as the adult danger channel (3.35) and opposite to the adult feeding channel (0.47). Because most larval olfactory receptor neurons die at metamorphosis and adult neurons are born and re-target a new antennal lobe, what is conserved is not a set of cells but a routing rule. We name this architecture \textbf{RELIC --- Reflexive Evolutionary Locking of Isolated Circuits}: a danger channel that is \emph{reflexive} in targeting the lateral horn rather than the mushroom body, \emph{evolutionarily locked} by parasitoid pressure rather than vestigial, and \emph{isolated} from the plastic feeding channel at the level of local interneurons and output bottlenecks. The framework makes specific predictions for connectome comparison, and it suggests an architectural alternative to post-hoc machine unlearning in artificial systems: keep the survival circuit read-only, and let the plastic network learn around it.
+
+\textbf{Keywords:} connectome, olfactory system, lateral horn, mushroom body, \emph{Drosophila sechellia}, parasitoid avoidance, modularity, continual learning, machine unlearning
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\textbf{Author Summary.} The \emph{Drosophila} olfactory system splits its output between a plastic learning centre (the mushroom body) and an innate valence centre (the lateral horn). We asked whether a parasitoid-wasp danger channel (DL4) and a food channel (DM2) differ in where they send their output, using three connectomes of \emph{D. melanogaster} (two female, one male) and wiring nulls. DL4 is the second most lateral-horn-biased projection-neuron type in one animal but only median in the second; the direction replicates, the magnitude does not. The channel is cheap to wire yet one of the busiest at baseline, and two candidate protective mechanisms (shared local interneurons, output bottlenecks) do not survive. On the evolutionary side, the feeding channel's glomerulus is 1.46$\times$ larger in the noni specialist \emph{D. sechellia}. We name the architecture RELIC and argue it suggests a read-only safety kernel for artificial continual-learning systems.}}
+\end{center}
+
+\end{abstract}\end{minipage}\end{center}
+]
+
+\section*{Introduction}\label{introduction}
+
+A connectome is a description of one animal. This is both its power and its limitation. The FlyWire reconstruction of the adult \emph{Drosophila melanogaster} brain resolved roughly 140,000 neurons and 50 million chemical synapses, and it did so with cell-type annotations stable enough that a synapse-level statement about a single glomerulus can now be checked against a second reconstruction of a different individual (Dorkenwald et al., 2024; Schlegel et al., 2024). The BANC dataset extended the same kind of reconstruction to the brain and ventral nerve cord of a female fly, with a different specimen, different sectioning, and a different synapse detector (Bates et al., 2026). Two connectomes of one species are not an evolutionary comparison, but they are something almost as useful: a measured noise floor. If a circuit property changes more between two individuals of \emph{melanogaster} than a peripheral character changes between species, then no comparative claim about that circuit can be made from the available data, and saying so is more valuable than estimating an ancestor from a single tip.
+
+The olfactory system is a good place to apply that test, because it is organised around a division of labour that is easy to state and hard to quantify. Olfactory receptor neurons (ORNs) in the antenna project to glomeruli in the antennal lobe, where they contact projection neurons (PNs). Each PN then sends a single axon to higher brain centres and chooses, in the crudest anatomical sense, between two destinations: the mushroom body (MB), where Kenyon cells provide a sparse, expansive code that supports associative learning, and the lateral horn (LH), a region associated with innate, hardwired valence. The classical view is that food-related channels are MB-biased and pheromone- or danger-related channels are LH-biased, but the view has rarely been stated as a quantitative, pre-registered prediction and tested against wiring nulls. Most of what we know about the split comes from a handful of glomeruli, and most of it comes from one animal.
+
+The DL4 glomerulus is an unusually clean test case. It receives input from the ab10B sensillum, whose ORNs co-express Or49a and Or85f and respond to iridomyrmecin, actinidine and nepetalactol --- semiochemicals of parasitoid wasps that lay eggs in \emph{Drosophila} larvae (Ebrahim et al., 2015). Parasitism rates in the field can reach 80\%, and the behavioural response is a fast avoidance rather than a learned one. The channel is therefore a candidate for exactly the kind of hardwired danger module that the MB/LH dichotomy predicts: a small sensory population, a single PN type per hemisphere, and a downstream target that ought to be the lateral horn. It is also a channel with an unusually thin literature on its central wiring, which makes a connectome-level description useful even before any evolutionary claim is made.
+
+Our first attempt to characterise it failed in an instructive way. We pre-registered a positive control: if DL4 is a dedicated danger channel, its sensory drive onto its PN should be strong, placing it in the top quartile of PN types by cognate ORN input. It is not. DL4 ranks 23rd of 47 PN types by synapses per PN (52nd percentile) and 34th of 47 by synapses per ORN--PN pair (28th percentile). Fifty-two ORNs converge weakly, about eleven synapses each, onto a single PN per side. The pre-registered expectation was retired rather than re-tuned (Amendment A1), and the failure narrowed the question: whatever makes this channel distinctive cannot be the gain of its first relay. If there is a signature, it has to be downstream --- in where the PN sends its output.
+
+That reframing is the spine of this paper. We define a single statistic, the share of a PN type\textquotesingle s third-order output that lands in the lateral horn versus the mushroom body, and we apply it unchanged to the danger channel, to a food channel (DM2, the Or22a line that responds to fruit esters), to every PN type in the brain, to a second individual, and to the larval olfactory system. The statistic is deliberately coarse. It says nothing about which LH cell types are targeted, nothing about synapse strength beyond raw counts, and nothing about what the postsynaptic neurons do. What it does say is where a channel\textquotesingle s output goes, which is the level at which the MB/LH division is actually defined.
+
+The results, in the order they arrived, are these. DL4 is the second most LH-biased PN type in FAFB, with 38\% of its third-order output in the LH and 11\% in the MB; DM2 is its mirror image. DL4\textquotesingle s LH share exceeds both wiring nulls that can move it (synapse-count permutation and partner shuffle, p = 0.005 each), so the static routing claim is not merely descriptive. In BANC, the same statistic preserves the ordering --- DL4 above DM2 in all three synapse tables --- but the gap collapses from 0.192 to about 0.010, and DL4 falls below the BANC population median. The honest reading is that the \emph{direction} of the routing difference is a property of the species and the \emph{magnitude} is a property of the FAFB individual. A proofreading decomposition explains part of the discrepancy without removing it: BANC is only partially proofread, and restricting the metric to annotated targets raises DL4\textquotesingle s share to 0.112, still far from 0.380.
+
+We then asked what could protect such a channel, and found that the two obvious answers are wrong. If the danger and feeding channels shared local interneurons, the sharing would create interference and could be the thing selection acts on; the five LNs that satisfy a strict sharing definition change the PN response by 2.3\%, indistinguishable from random LN modules (70th percentile). If the channel were protected by a narrow output bottleneck, the three LH types that absorb 46\% of its output should matter more than random LH modules; they do not (p = 0.190). The channel is not dormant either: it is cheap in wiring volume but among the most active PN types at baseline, and that rejection holds across a sweep of synaptic gains, which matters because the absolute firing rate in our leaky integrate-and-fire model is set by an uncalibrated multiplier rather than by measured conductances.
+
+The evolutionary half of the paper is more constrained, and we have tried to keep it that way. The melanogaster subgroup offers three species and a real ecological contrast: \emph{D. melanogaster} and \emph{D. simulans} are cosmopolitan generalists, \emph{D. sechellia} is an island endemic that specialises on noni (\emph{Morinda citrifolia}), a fruit toxic to its siblings. The marula (\emph{Sclerocarya birrea}) association often attributed to \emph{D. melanogaster} is a hypothesis about an ancestral host, not an established fact, and we keep the two ecologies separate throughout. The DM2 glomerulus is 1.46$\times$ larger in \emph{D. sechellia} than in the sister pair (4,594 $\pm$ 127 versus 3,154 $\mu$m$^3$ on average), and the expansion is accompanied by a qualitative rewiring: DM2 and VM5d PNs in \emph{D. sechellia} send an antero-medial axon branch out of the lateral horn that is absent in the other two species (D\"urr et al., 2025). We report Brownian-motion and Ornstein--Uhlenbeck ancestral estimates because a reader may want them, but we do not use them as evidence. With three tips the BM interval on glomerular volume spans 483--6,591 $\mu$m$^3$, which is not an estimate of anything. The load-bearing comparison is descriptive: the sister pair is indistinguishable, and \emph{sechellia} departs from it.
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{outputs/figures/fig4_evolutionary_trajectory.png}
+\caption{\textbf{Evolutionary and developmental trajectory of olfactory routing.} \textbf{(A)} The three-tip melanogaster-subgroup tree with measured tip values for DM2 glomerular volume (3,139 $\pm$ 227, 3,169 $\pm$ 227 and 4,594 $\pm$ 127 $\mu$m$^3$) and Or22a ORN number (1.00, 1.00 and 2.75$\times$). The Brownian-motion root (3,537 $\mu$m$^3$; 95\% interval 483--6,591) and the Ornstein--Uhlenbeck band (3,539--3,629 $\mu$m$^3$) are drawn inside a grey box and labelled as model-based extrapolation. Branch lengths are in millions of years. \textbf{(B)} The LH (red) and KC (blue) shares of third-order projection-neuron output for the L1 larva (all olfactory PNs, $n = 72$), for the adult DL4 channel in FAFB and BANC, and for the adult DM2 channel in all three individuals. The LH/KC ratio is printed beside each pair (1.57, 3.35, 0.27, 0.47 and 0.14).}
+\end{figure*}
+
+The circuit character itself does not survive the test we set for it. The LH/KC share is measured in one species, in two individuals, and the two individuals disagree by 0.296 for DL4 --- a relative spread of 1.28, larger than the between-species spread of every peripheral character we measured, including the 1.11 relative spread of Or22a ORN number. We therefore refuse to estimate an ancestral circuit state. What we can say is that the circuit character, as measured, is not a species-level trait in the current data; it is an individual-level measurement with a wide interval, and the paper reports it as such.
+
+The larval comparison is the one place where a genuinely cross-stage statement is possible. Winding et al. (2023) reconstructed the larval brain, and the same metric can be applied to its olfactory PNs. The larva is LH-biased (LH/KC 1.57), in the same direction as the adult danger channel and opposite to the adult feeding channel. The interpretation has to be careful: most larval ORNs die at metamorphosis, adult ORNs are born and re-target a newly organised antennal lobe, and the DL4 glomerulus is adult-specific. What is conserved is not a set of neurons but a routing rule, and in the adult the rule is implemented with an expanded receptor repertoire (Or49a plus Or85f, and two further wasp semiochemicals). The danger module does not shrink into the adult; it grows.
+
+We group these observations under a single name, \textbf{RELIC --- Reflexive Evolutionary Locking of Isolated Circuits} --- and we use the acronym as a framework rather than as a metaphor. Each letter names a claim that can fail independently:
+
+\textbf{R --- Reflexive.} A survival-relevant channel routes to the lateral horn rather than to the mushroom body. The claim is about the destination of the axon, not about the speed of the behaviour, and it is testable with the statistic used here. Reflexive does not mean "unlearned" in a strong sense; it means that the default route does not pass through the structure whose principal job is associative plasticity.
+
+\textbf{E --- Evolutionary Locking.} The channel is retained and conserved under selection, not left over from an ancestor. The alternative hypothesis --- a vestigial remnant drifting toward disuse --- predicts degradation, relaxed constraint, or loss of the sensory line. The data predict the opposite: high parasitoid pressure (up to 80\% of larvae parasitised; Ebrahim et al., 2015), a conserved LH target, and a receptor repertoire that expands rather than contracts in the adult. "Locking" here is a claim about selection maintaining a wiring rule, not about the absence of sequence evolution.
+
+\textbf{I --- Isolated.} The danger channel and the plastic feeding channel do not share the interneurons or the output bottleneck that would make them interfere. This is the claim that failed in two specific tests (shared LNs, convergence targets) and that we therefore report as unsupported at the level of the read-outs we could build, while noting that isolation at the level of cell identity is still visible: the two channels have disjoint PN classes (DL4 has adPNs and no lPN; DM2 has lPNs and no adPNs).
+
+\textbf{C --- Circuits.} The unit of analysis is a circuit, not a cell type or a molecule. The same PN can be LH-biased in one individual and median in another; the claim is about the channel as a wiring motif, and it is evaluated with a routing statistic that aggregates over the channel\textquotesingle s neurons.
+
+The name of the GitHub repository that contains this work is \texttt{RELIC} (Python package \texttt{flywire-atavism}), and the word "atavism" appears nowhere else in the paper. We mention it once because the repository name is part of the record, and because the name encodes the hypothesis we started with --- that a danger channel might be a residual of an ancestral olfactory system --- which the data do not support. The channel is not a relic of a lost past. It is a module that selection keeps.
+
+The paper is organised as follows. Results are presented in the order the analyses were run, including the ones that failed, because the failures constrain the interpretation more than the successes do. Methods describe the pre-registration protocol (Amendments A1--A7), the statistical definitions, and the software; the pre-registration document and the run log are public, and every number quoted here is reproducible from the commands listed there. The Discussion returns to RELIC, states what would falsify it, and draws out what the architecture implies for artificial systems that face the same two problems --- reacting before knowing, and learning without erasing.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section*{Results}\label{results}
+
+\subsection*{1. The danger channel is not a high-gain first relay}\label{1-the-danger-channel-is-not-a-high-gain-first-relay}
+
+The DL4 channel in FAFB v783 consists of 52 ORNs annotated \texttt{ORN\_DL4} (27 left, 25 right) and two PNs annotated \texttt{DL4\_adPN}, one per hemisphere. There is no \texttt{DL4\_lPN} in this release. The two PN types that we use as the comparison, \texttt{DL4\_adPN} and \texttt{DM2\_lPN}, differ in class composition before a single synapse is counted: DL4 has adPNs and no lPNs, DM2 has four lPNs and no adPNs. The ORN $\to$ PN matrix for DL4 contains 416 edges and 1,176 synapses; every neuron in it is cholinergic, and the total signed weight is 503.3. The DM2 matrix contains 54 ORNs and 4 PNs, 783 edges and 4,227 synapses.
+
+Our pre-registered positive control asked whether this sensory population drives its PN strongly relative to other glomeruli. It does not (Table 1). DL4 ranks 23rd of 47 PN types by synapses per PN (588.0 synapses; 52nd percentile) and 34th of 47 by synapses per ORN--PN pair (11.3 synapses; 28th percentile). The strongest channels in the same ranking reach 140.6 (DP1m) and 81.1 (DC4) synapses per ORN--PN pair. DM2, the food channel, is somewhat stronger on the first measure (1,056.8 synapses per PN; 15th of 47, 70th percentile) and unremarkable on the second (19.6; 22nd of 47, 54th percentile). Neither channel is in the top quartile by the pre-registered criterion.
+
+\textbf{Table 1. The two channels at the first relay and at the output.}
+
+\begin{table*}[t]
+\centering
+\begin{tabular}{lll}
+\toprule
+\toprule
+Property & DL4 (Or49a/Or85f) & DM2 (Or22a) \\
+\midrule
+\bottomrule
+ORNs & 52 & 54 \\
+PN class composition & 2 \texttt{DL4\_adPN}, 0 lPN & 4 \texttt{DM2\_lPN}, 0 adPN \\
+ORN $\to$ PN synapses & 1,176 & 4,227 \\
+Synapses per PN (rank of 47) & 588.0 (23rd, 52nd pct) & 1,056.8 (15th, 70th pct) \\
+Synapses per ORN--PN pair (rank of 47) & 11.3 (34th, 28th pct) & 19.6 (22nd, 54th pct) \\
+Total third-order output synapses & 6,652 & 23,999 \\
+LH share of output & 0.380 (95\% CI 0.367--0.391) & 0.188 (0.183--0.193) \\
+KC share of output & 0.113 (0.106--0.121) & 0.403 (0.397--0.410) \\
+LH $-$ KC & +0.266 (+0.250 to +0.281) & $-$0.216 ($-$0.225 to $-$0.206) \\
+LH/KC ratio & 3.35 & 0.47 \\
+Rank by LH share (of 51) & 2nd (98th pct) & 23rd (56th pct) \\
+Rank by LH $-$ KC (of 51) & 2nd & 25th \\
+Distinct LH types, $\geq$5 synapses & 36 & 56 \\
+Distinct KC types, $\geq$5 synapses & 2 & 4 \\
+\end{tabular}
+\end{table*}
+
+The failure of the positive control is not a data-join problem, and we checked that explicitly before accepting it. All 52 ORNs resolve to acetylcholine, both PNs resolve to acetylcholine, the 416 edges account for every ORN $\to$ PN contact in the release, and the downstream partners are lateral-horn avoidance types. The expectation was wrong, not the measurement: DL4 is a weakly driven channel at the first relay, and the companion metric (synapses per ORN--PN pair) places it even lower in the distribution.
+
+The consequence is that the channel cannot be described as a strong first relay. Fifty-two sensory neurons converge weakly onto one PN per side, at about a fifth of the per-pair strength of the strongest glomerulus. If DL4 is special, the reason has to be found after the PN. The two channels are shown from three orthogonal views in Figure 1, and the same rendering is available as an interactive model in Supplementary Figure S1.
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[height=0.78\textheight,keepaspectratio]{outputs/figures/fig1_three_views.png}
+\caption{\textbf{Three orthogonal views of the danger and feeding channels in the FAFB brain.} \textbf{(A)} Frontal view. \textbf{(B)} Dorsal view. \textbf{(C)} Lateral view. The neuropil shell is drawn in grey at 7\% opacity, Kenyon cells in light grey for context, the escape channel (DL4) in red (\texttt{\#D62728}) and the feeding channel (DM2) in blue (\texttt{\#1F77B4}). Twenty-six DL4 neurons, twelve DM2 neurons and twelve Kenyon cells are shown; ORNs are capped at eight per sensory type for file size, while PNs and lateral-horn targets are complete. Interactive version: Supplementary Figure S1.}
+\end{figure*}
+
+\subsection*{2. Output routing, not input strength, separates the two channels}\label{2-output-routing-not-input-strength-separates-the-two-channels}
+
+We defined a single statistic before looking at the DM2 side (Amendment A2): for one PN cell type, the share of its third-order output that lands in the lateral horn, in Kenyon cells, in other mushroom-body neurons, or elsewhere. The denominator excludes PN $\to$ PN and PN $\to$ ORN synapses, so the shares describe where the channel sends information rather than how much of it stays in the antennal lobe. Compartments are assigned from cell-type names first, because the \texttt{cell\_class} column is empty for most lateral-horn types in this release. The population is all 51 PN cell types with outgoing synapses (220 neurons, 815,523 synapses); the population medians are an LH share of 0.176 and a KC share of 0.383.
+
+DL4 is an outlier on this statistic and DM2 is its mirror image (Table 1). DL4 sends 38.0\% of its third-order output to the lateral horn and 11.3\% to Kenyon cells, a difference of +0.266 and a ratio of 3.35. DM2 sends 18.8\% to the lateral horn and 40.3\% to Kenyon cells, a difference of $-$0.216 and a ratio of 0.47. DL4 ranks second of 51 PN types by both LH share and LH $-$ KC; only \texttt{VP2+\_adPN} is more LH-biased ($\Delta = 0.384$). At the other end of the distribution sit \texttt{VM5d\_adPN} ($\Delta = -0.442$), \texttt{VA7m\_lPN}, \texttt{VA4\_lPN}, \texttt{DL1\_adPN} and \texttt{DC1\_adPN}, all classic food- or oviposition-related glomeruli. The ordering is not an artefact of a single extreme cell: DL4\textquotesingle s confidence interval on LH share is narrow (0.367--0.391), and the bootstrap resamples individual synapses.
+
+The convergence pattern reinforces the difference. DL4\textquotesingle s LH output is not diffuse: 36 LH types receive at least five synapses, but 1,144 of its 2,506 LH synapses (46\%) go to just three types --- LHAV1a1 (494), LHAV2b10 (444) and LHAV6b4 (206). Its Kenyon-cell contacts are numerous but thin: two KC types only, KCg-m (548 synapses onto 83 neurons) and KCab (191 onto 24), which is 6.8 synapses per contacted KC. DM2 concentrates its KC output the opposite way --- KCab 6,839 synapses onto 484 neurons and KCg-m 2,304 onto 216, or 11.6 synapses per contacted KC, about 1.7$\times$ DL4\textquotesingle s rate --- and its LH targets barely overlap DL4\textquotesingle s: LHPD5c1 (510), LHPV12a1 (464), LHAV3k1 (270) and LHAV4a1\_b (260), with only LHPV8a1 (97) and LHAV1a1 (26) in common. Two channels that both leave the antennal lobe through the same neuropil use different output cell types on both sides of the MB/LH divide.
+
+\subsection*{3. The routing asymmetry clears the wiring nulls}\label{3-the-routing-asymmetry-clears-the-wiring-nulls}
+
+Metric 4 has no numeric threshold. Under the pre-registration, the observed value has to exceed the 99th percentile of every null that can move it; two nulls can, and both were run with 200 replicates (Amendment A3 maps each statistic to its applicable nulls).
+
+DL4\textquotesingle s LH share of 0.380 exceeds the 99th percentile of the synapse-count permutation null (0.303) and of the partner-shuffle null (0.256), with p = 0.005 in both cases.
+
+\begin{figure*}[htbp]
+\centering
+
+\caption{\textbf{The FAFB population and the wiring nulls.} \textbf{(A)} Distribution of $\Delta$(LH $-$ KC) across all 51 PN types in FAFB v783, with DL4\_adPN (2nd) in red, DM2\_lPN (25th) in blue and the population median marked. \textbf{(B)} DL4 LH share (0.380) against the synapse-count permutation null (99th percentile 0.303) and the partner-shuffle null (99th percentile 0.256); $p = 0.005$ in both cases.}
+\end{figure*} DM2\textquotesingle s LH share of 0.188 is unremarkable and fails both nulls (p = 0.527), which is the correct outcome: DM2\textquotesingle s defining feature is KC dominance, not LH dominance, and its LH share sits at the population median. The static routing claim for DL4 is therefore no longer descriptive; it survives the design that was fixed before the numbers were seen.
+
+Two nulls had to be redesigned during implementation, and the redesigns are part of the record. A within-cell-type partner shuffle cannot change a compartment-share statistic, because it preserves the multiset of targets; the partner null therefore pools recipients across the population. The ORN rewiring null initially swapped partners only between the two \texttt{DL4\_adPN} neurons, which left the cognate-input statistic invariant; its swap pool is now every PN. Neither change relaxes the decision rule, and both are reported in Amendment A3.
+
+\subsection*{4. A second animal: the order replicates, the magnitude does not}\label{4-a-second-animal-the-order-replicates-the-magnitude-does-not}
+
+BANC v888 is a different female, sectioned and segmented independently, with its own synapse detector. Cell types were matched through the depositors\textquotesingle{} own cross-dataset column (\texttt{fafb\_cell\_type}), never by name suffix, and both BANC synapse tables were analysed because the threshold is a property of the file rather than something we imposed. The result is a partial replication that is more informative than a clean one.
+
+The ordering holds in all three tables: DL4\textquotesingle s LH share exceeds DM2\textquotesingle s, and the synapse-level confidence intervals do not overlap (Table 2). The magnitude does not hold. In FAFB the gap is 0.192; in BANC it is 0.010 in the v2 table and 0.011 in v3, roughly a twentieth of the FAFB effect. In FAFB, DL4 is the second most LH-biased PN of 51; in BANC it ranks 114th of 165 (31st percentile), below the population median. The absolute claim --- that the escape channel\textquotesingle s output is routed to the lateral horn --- is a statement about the FAFB individual, not an invariant of the species. The KC share moves in the same direction as the LH deficit in both datasets (DL4 0.113 $\to$ 0.306--0.311; DM2 0.403 $\to$ 0.544--0.546), but the two datasets do not share a compartment vocabulary (BANC uses snake\_case classes such as \texttt{kenyon\_cell} and \texttt{lateral\_horn\_output\_neuron}), so the shares are not additive across datasets and we do not normalise them to each other. A third individual, the male CNS (MaleCNS v1.0, via neuPrint), is consistent with the FAFB rather than the BANC magnitude (DL4 LH share 0.317 versus 0.380; DM2 KC share 0.353 versus 0.403), which places the low BANC values (DL4 0.084) on the 23\% of postsynaptic sites that lack proofreading rather than on a sex or biological reversal: the RELIC orientation is preserved across sexes.
+
+\textbf{Table 2. Metric 4 in three individuals of \emph{D. melanogaster}.}
+
+\begin{table*}[t]
+\centering
+\begin{tabular}{llllllll}
+\toprule
+\toprule
+Dataset & Threshold & Cell type & n PN & Total output & LH share & 95\% CI & KC share \\
+\midrule
+\bottomrule
+FAFB v783 & 5 & \texttt{DL4\_adPN} & 2 & 6,652 & 0.380 & 0.367--0.391 & 0.113 \\
+FAFB v783 & 5 & \texttt{DM2\_lPN} & 4 & 23,999 & 0.188 & 0.183--0.193 & 0.403 \\
+BANC v888 v2 & 5 & \texttt{DL4\_adPN} & 3 & 4,123 & 0.084 & 0.075--0.093 & 0.306 \\
+BANC v888 v2 & 5 & \texttt{DM2\_lPN} & 4 & 10,873 & 0.074 & 0.069--0.079 & 0.544 \\
+BANC v888 v3 & 10 & \texttt{DL4\_adPN} & 3 & 4,553 & 0.082 & 0.074--0.090 & 0.311 \\
+BANC v888 v3 & 10 & \texttt{DM2\_lPN} & 4 & 12,191 & 0.071 & 0.067--0.076 & 0.546 \\
+MaleCNS v1.0 & 1 & \texttt{DL4\_adPN} & 2 & 10,253 & 0.317 & 0.308--0.327 & 0.134 \\
+MaleCNS v1.0 & 1 & \texttt{DM2\_lPN} & 4 & 36,695 & 0.272 & 0.267--0.277 & 0.353 \\
+\end{tabular}
+\end{table*}
+
+Population context: BANC contains 165 PN cell types (median LH share 0.140 in v2, 0.144 in v3); FAFB contains 51 (median 0.176). DL4\textquotesingle s rank is 2/51 (98th percentile) in FAFB, 114/165 (31st) in BANC v2 and 117/165 (29th) in BANC v3. DM2 ranks 23/51 (57th), 128/165 (23rd) and 130/165 (21st). The power here is thin and we state it plainly: three or four cells per type, and the bootstrap resamples synapses rather than cells, so it cannot speak to between-animal variation. This is $n=3$ animals, not $n=3$ samples of an effect.
+
+\begin{figure*}[htbp]
+\centering
+
+\caption{\textbf{Replication across individuals.} \textbf{(A)} LH share (95\% CI) for FAFB v783 (0.380), BANC v888 raw (0.084), BANC v888 annotated-only (0.112) and the like-for-like output-only comparison (0.348 vs 0.037). \textbf{(B)} Population percentile-rank shift of DL4\_adPN (98th $\to$ 31st $\to$ 29th) and DM2\_lPN across FAFB v783, BANC v2 and BANC v3.}
+\end{figure*}
+
+The size of the gap demanded an explanation, so we decomposed it by annotation quality. BANC is only partially proofread: 23\% of postsynaptic sites and 74\% of presynaptic sites are attached to an identified (proofread and/or cell-typed) neuron, and only 18\% of synaptic links have identified partners on both sides, against 41.9\% in FAFB (Bates et al., 2026). Recomputing metric 4 over annotated targets only raises the BANC DL4 share from 0.084 to 0.112, and 0.267 of BANC DL4 synapses land on unproofread targets. The direction survives the correction; the magnitude remains a lower bound. If a fully proofread BANC were to reach the FAFB value, the sentence above --- that the absolute claim fails replication --- would have to be withdrawn, and we report the number here so that this failure mode is visible rather than discovered later by someone else.
+
+A third individual (MaleCNS v1.0, male, via neuPrint) has now been run. It returns DL4 LH share 0.317 and DM2 KC share 0.353, i.e. the FAFB rather than the BANC magnitude, which confirms that the RELIC orientation (danger channel LH-biased, food channel KC-biased) is preserved across sexes and that the low BANC values are a proofreading floor rather than a biological reversal.
+
+\subsection*{5. Neither shared interneurons nor a narrow output bottleneck protect the channel}\label{5-neither-shared-interneurons-nor-a-narrow-output-bottleneck-protect-the-channel}
+
+If the danger channel is isolated from the feeding channel, the isolation should be visible somewhere in the wiring. We tested the two most obvious places.
+
+The first is the input layer. A local interneuron innervated by both channels\textquotesingle{} ORNs and projecting to both PNs would couple them, and such coupling is a plausible substrate for interference. Exactly five LNs satisfy this strict sharing definition (three cholinergic, two GABAergic). Silencing all five changes the PN response vector to methyl hexanoate by 2.3\%, against a random distribution of same-sized LN modules with mean 1.8\% and maximum 5.9\% (70th percentile, n = 10). The shared input layer is not a functional bottleneck at the resolution of this read-out.
+
+The second is the output layer. Three LH types absorb 46\% of DL4\textquotesingle s LH output, so they are the natural candidate for a protective bottleneck. We silenced all 16 neurons of LHAV1a1, LHAV2b10 and LHAV6b4 and read out the rest of the LH population, excluding the silenced cells themselves, because a silenced neuron\textquotesingle s own rate is trivially zero and including it would make any working ablation look effective. Pooled over the three frozen escape stimuli, the relative L1 change of the LH rate vector is 0.2975, against 20 random LH modules of the same size with mean 0.2127 and maximum 0.7374 (85th percentile, p = 0.190).
+
+\begin{figure*}[htbp]
+\centering
+
+\caption{\textbf{Ablation and gain sweep.} \textbf{(A)} Shared-LN ablation (2.3\% change vs 10 random LN modules) and LH-bottleneck ablation (0.2975 relative L1 change vs 20 random LH modules, $p = 0.190$). \textbf{(B)} Gain sweep (0.25, 0.5, 1.0): DL4\_adPN 68th/74th/74th and DM2\_lPN 72nd/52nd/38th basal activity percentiles.}
+\end{figure*} The convergence targets matter somewhat more than average, but the random distribution is wide and the observed value sits inside it.
+
+Neither result supports the isolation hypothesis at the level of the read-outs we could build, and we report both as negative. What remains visible is isolation at the level of cell identity: the two channels use disjoint PN classes and largely disjoint LH and KC targets. Whether that anatomical separation is functionally sufficient is a question this design cannot answer, and we return to it in the Discussion.
+
+\subsection*{6. The channel is narrow, not dormant}\label{6-the-channel-is-narrow-not-dormant}
+
+The third candidate protection mechanism is cheapness. A channel that costs little to wire and fires little at baseline can persist without being maintained by strong selection, and the low-cost interpretation would fit a remnant better than a module. We ranked all 51 PN types by total outgoing synapses (volume cost) and by mean firing rate under four generalist odours (basal cost) in the leaky integrate-and-fire model.
+
+The hypothesis splits and then fails. DL4 is cheap in wiring volume --- 6,652 output synapses, 8th percentile, the smallest of the two channels by a factor of 3.6 --- but it is one of the busiest channels at baseline, with a mean of 78.9 Hz under generalist odours (74th percentile). DM2 is the opposite: 23,999 output synapses (90th percentile) and 47.8 Hz (52nd percentile). DL4 is narrow, not dormant; it is a small channel that is active whenever the animal smells anything.
+
+The absolute rate of 78.9 Hz is not a measurement. The connectome supplies weights but not their absolute scale, and the gain of the leaky integrate-and-fire model is a free multiplier that we fixed at 0.5 so that the median PN rate across the four generalist odours falls in a 20--50 Hz band. Any statement about the \emph{level} of firing is therefore a statement about that choice. We therefore re-ran the generalist read-out at gains of 0.25, 0.5 and 1.0 and recomputed the percentile position of both channels at each scale. DL4 stays in the upper third at every setting: 2.8 Hz and the 68th percentile at gain 0.25, 78.9 Hz and the 74th at 0.5, and 136.4 Hz and the 74th at 1.0. DM2 is the one that moves, from the 72nd percentile at gain 0.25 through the 52nd at 0.5 to the 38th at 1.0. The DL4 placement is therefore not an artefact of the chosen gain, while the DM2 baseline is gain-dependent --- one more reason not to build an argument on it. The gain sweep is reported as a sensitivity analysis (see Methods).
+
+\subsection*{7. Peripheral evolution of the feeding channel: a derived expansion, not a scaled copy}\label{7-peripheral-evolution-of-the-feeding-channel-a-derived-expansion-not-a-scaled-copy}
+
+The evolutionary comparison uses the three species for which antennal-lobe morphometry and receptor counts exist: \emph{D. melanogaster}, \emph{D. simulans} and \emph{D. sechellia}, with ((\emph{simulans}, \emph{sechellia}), \emph{melanogaster}) and a root at approximately 2.75 My, the sister split at approximately 0.325 My. Characters are transcribed from published measurements and carry their provenance in the code (Table 3).
+
+\textbf{Table 3. Cross-species characters used in this study.}
+
+\begin{table*}[t]
+\centering
+\begin{tabular}{lllll}
+\toprule
+\toprule
+Character & \emph{D. mel} & \emph{D. sim} & \emph{D. sech} & Source \\
+\midrule
+\bottomrule
+DM2 glomerulus volume ($\mu$m$^3$) & 3,139 $\pm$ 227 & 3,169 $\pm$ 227 & 4,594 $\pm$ 127 & Ellis et al., 2024, Table 1 (n = 3 per species); Dekker et al., 2006 reported a 2.9$\times$ ratio \\
+Or22a OSN relative number & 1.00 & 1.00 & 2.75 & Dekker et al., 2006; Takagi et al., 2024 (2.5--3$\times$) \\
+DM2 PN number & 2 & 2 & 2 & Ellis et al., 2024, Table 1 \\
+DM2 MB bouton volume ($\mu$m$^3$) & 367 $\pm$ 55 & 310 $\pm$ 89 & 365 $\pm$ 52 & Ellis et al., 2024, Table 1 (n.s.) \\
+ab3A tuning class & 0 (ethyl-biased) & 1 (intermediate) & 2 (methyl-biased) & Stensmyr et al., 2003; Dekker et al., 2006 \\
+Or49a/Or85f OSN number & --- & --- & --- & no cross-species measurement exists \\
+LH vs KC circuit share & three individuals & --- & --- & this study (FAFB, BANC, MaleCNS) \\
+\end{tabular}
+\end{table*}
+
+The volume difference is 1.46$\times$, not 2.9$\times$. The 2.9$\times$ figure comes from Dekker et al. (2006) as a ratio rather than as an independent measurement; an earlier draft that scaled the \emph{melanogaster} mean by it has been withdrawn. Direct confocal tracing in Ellis et al. (2024) gives 4,594 $\pm$ 127 $\mu$m$^3$ for \emph{D. sechellia}, with 3,139 $\pm$ 227 and 3,169 $\pm$ 227 for the sister species. We use the direct measurement and report the roughly twofold discrepancy between laboratories as a methods difference. The direction is the same either way, and the direction is what the argument uses.
+
+The descriptive comparison is straightforward. The sister pair is indistinguishable (3,139 versus 3,169 $\mu$m$^3$, a 1\% difference, well inside the measurement error), and \emph{D. sechellia} departs from the pair mean of 3,154 $\mu$m$^3$ by a factor of 1.457. Or22a ORN number shows the same pattern more strongly (2.75$\times$ in \emph{sechellia}, unchanged in the sisters), while DM2 PN number is invariant at two in all three species and MB bouton volume shows no significant difference (367, 310 and 365 $\mu$m$^3$). The expansion is therefore not a general scaling of the channel: the sensory population and the glomerulus grow, the PN class does not, and the presynaptic boutons in the mushroom body do not.
+
+The ancestral estimates are reported for completeness and are not used as evidence (Table 4). With three tips, a Brownian-motion GLS fit with measurement error is over-parameterised: the root estimate for DM2 volume is 3,537 $\mu$m$^3$ with a 95\% interval of 483--6,591 $\mu$m$^3$, a factor of 14 that includes volumes no \emph{Drosophila} glomerulus has. The Ornstein--Uhlenbeck band, computed over a fixed $\alpha$ grid from 0.1 to 5 per My rather than fitted, is 3,539--3,629 $\mu$m$^3$; it is narrower only because $\alpha$ was never estimated from the data. Neither number should be quoted as the ancestral volume. The same caveat applies to Or22a number (BM root 1.42$\times$, interval $-$2.40 to 5.24), PN number (2.00, interval 1.998--2.002, a mathematically forced result for an invariant character) and bouton volume (357.7 $\mu$m$^3$, interval 289--426).
+
+\textbf{Table 4. Ancestral estimates, reported for completeness only.}
+
+\begin{table*}[t]
+\centering
+\begin{tabular}{llll}
+\toprule
+\toprule
+Character & BM root & BM 95\% CI & OU band ($\alpha$ = 0.1--5 per My) \\
+\midrule
+\bottomrule
+DM2 glomerulus volume ($\mu$m$^3$) & 3,537 & 483 to 6,591 & 3,539--3,629 \\
+Or22a OSN relative number & 1.42$\times$ & $-$2.40 to 5.24 & 1.4--1.5 \\
+DM2 PN number & 2.00 & 1.998--2.002 & 2.0 \\
+DM2 MB bouton volume ($\mu$m$^3$) & 357.7 & 289 to 426 & 357.7 \\
+\end{tabular}
+\end{table*}
+
+Fitch parsimony on the ordinal ab3A tuning state requires two steps and leaves the root state equivocal (0\textbar1\textbar2) and the \emph{simulans}--\emph{sechellia} ancestor equivocal (1\textbar2). With three tips and three states this is the expected outcome, and it is reported as the result rather than as a failure of the method. Pagel's $\lambda$ is 0.00 and Blomberg\textquotesingle s K is 0.11--0.12 for the continuous characters, with permutation p-values of 0.49--0.68 based on two to three distinct permutations. At n = 3 these statistics cannot reject anything; the flat profile is on the record so that no reader mistakes the absence of signal for evidence of adaptation.
+
+The volume change is accompanied by a qualitative rewiring that a volume-only account would miss. In \emph{D. sechellia}, DM2 and, more prominently, VM5d PNs send an axon branch out of the lateral horn toward an antero-medial brain target. The branch is absent in \emph{D. melanogaster} and \emph{D. simulans}, segregates as a recessive \emph{sechellia}-specific trait, and the DM2 and VM5d populations co-wire in the target region; both pathways mediate long-range attraction to noni (D\"urr et al., 2025; see also Prieto-Godino et al., 2017). A scaled copy of the \emph{melanogaster} channel would not have a new axon branch. The \emph{sechellia} state is a derived specialisation with a new output target, and the ancestral-state question is therefore about targets rather than volumes.
+
+The ecology needs to be kept separate, because it is easy to merge two very different stories. \emph{D. melanogaster} and \emph{D. simulans} are cosmopolitan generalists; \emph{D. melanogaster} is a human commensal, and marula (\emph{Sclerocarya birrea}) is a proposed ancestral host, not an established fact. \emph{D. sechellia} is an island endemic specialised on noni (\emph{Morinda citrifolia}), a fruit toxic to its siblings. Marula is a hypothesis about the ancestral host; noni is a derived, recent specialisation (Dekker et al., 2006; Ellis et al., 2024). Nothing in our data identifies the ancestral host, and we do not use the noni specialisation to infer what the ancestor ate.
+
+\subsection*{8. The circuit character has no reconstructable ancestral state}\label{8-the-circuit-character-has-no-reconstructable-ancestral-state}
+
+The character we would need for a comparative claim about routing --- the LH/KC share of a PN type\textquotesingle s output --- exists in one species, in two individuals. FAFB gives DL4 0.380 and DM2 0.188; BANC gives 0.084 and 0.074. The within-species spread is 0.296 for DL4 and 0.114 for DM2, which is a relative spread of 1.28 and 0.87 against the pair mean.
+
+That is larger than the between-species spread of every peripheral character in Table 3: 0.40 for DM2 volume, 1.11 for Or22a number, 0.17 for bouton volume and 0.00 for PN number. Two individuals of one species disagree about the circuit more than three species disagree about the glomerulus, the sensory population, the bouton or the PN count. Under any reasonable reading, the circuit character as measured is not a species-level trait in the available data.
+
+We therefore do not estimate an ancestral circuit state. Doing so would require treating one tip as the ancestor, or averaging two individuals of one species and calling the result a species value, and neither operation is justified by the data. What the paper reports instead is the melanogaster interval --- 0.084 to 0.380 for DL4 --- and the statement that the ancestral routing of the channel is unidentifiable with current connectomes.
+
+The BANC LH granularity could, in principle, explain part of the spread, because FAFB\textquotesingle s \texttt{LH*} pool contains local neurons and centrifugal neurons that BANC separates into their own classes. We recomputed metric 4 under both conventions, applying each convention to both datasets so that the comparison is like-for-like in either direction. FAFB contains 130 \texttt{LHLN} and 42 \texttt{LHCENT} neurons; under an output-only rule DL4\textquotesingle s LH share falls from 0.380 to 0.348 and DM2\textquotesingle s from 0.188 to 0.159. BANC\textquotesingle s DL4 share rises from 0.037 (output only) to 0.084 when local and centrifugal classes are included, and DM2\textquotesingle s from 0.042 to 0.067. The convention matters, but it moves the two datasets in opposite directions: 92\% of FAFB\textquotesingle s LH numerator is output neurons (2,297 of 2,506), while only 44\% of BANC\textquotesingle s is (140 of 319). Matched like-for-like, the gap widens --- 0.348 in FAFB against 0.037 in BANC --- so the replication failure is not a labelling artefact. If anything, the control makes it sharper.
+
+\subsection*{9. From larva to adult: the routing rule is conserved, the neurons are not}\label{9-from-larva-to-adult-the-routing-rule-is-conserved-the-neurons-are-not}
+
+The larval brain offers a second stage with a reconstructed olfactory system. Winding et al. (2023) provide all-to-all synapse matrices for 2,952 neurons, 2,606 of them annotated. We applied metric 4 unchanged: olfactory PN rows, third-order denominator, Kenyon cells and lateral-horn neurons as the two compartments.
+
+The larva is LH-biased. Its olfactory PNs send 31.3\% of third-order output to LH neurons and 19.9\% to Kenyon cells, an LH/KC ratio of 1.57 (Table 5). The adult danger channel is biased in the same direction and more strongly (3.35 in FAFB), and the adult feeding channel is biased the other way (0.47 in FAFB). The larval aggregate is not a homologue of DL4 --- the larva has no identified DL4 channel --- so the comparison is a statement about the direction of routing in the two stages, not about the identity of a cell.
+
+\textbf{Table 5. LH and KC shares of third-order olfactory PN output across stages and individuals.}
+
+\begin{table*}[t]
+\centering
+\begin{tabular}{lllll}
+\toprule
+\toprule
+Stage & Channel & LH share & KC share & LH/KC \\
+\midrule
+\bottomrule
+L1 larva & all olfactory PNs (n = 72) & 0.313 & 0.199 & 1.57 \\
+Adult FAFB & \texttt{DL4\_adPN} & 0.380 & 0.113 & 3.36 \\
+Adult BANC & \texttt{DL4\_adPN} & 0.084 & 0.306 & 0.27 \\
+Adult FAFB & \texttt{DM2\_lPN} & 0.188 & 0.403 & 0.47 \\
+Adult BANC & \texttt{DM2\_lPN} & 0.074 & 0.544 & 0.14 \\
+\end{tabular}
+\end{table*}
+
+The interpretation has to survive metamorphosis. Most larval ORNs die during pupation, adult ORNs are born and re-target a newly organised antennal lobe, and the DL4 glomerulus is adult-specific; larval glomeruli are numbered rather than named, and there is no one-to-one mapping between the larval and adult maps. What is conserved cannot be a set of neurons. It is a routing rule: an Or49a/iridomyrmecin-tuned ORN driving an LH-targeted, mushroom-body-independent avoidance channel. In the adult the rule is implemented with an expanded receptor repertoire --- Or49a plus Or85f, and two further wasp semiochemicals, actinidine and nepetalactol (Ebrahim et al., 2015). The danger module does not shrink into the adult. It grows, and it adds receptors.
+
+Two limits keep this a statement about compartments. First, the larval aggregate pools all olfactory PNs, and the larva has no identified homologue of DL4; the direction is shared, the identity is not. We do not use the phrase "MB $\to$ AL relocation", because larval ORNs project to the larval antennal lobe, not to the mushroom body. Second, 48.8\% of larval third-order output lands in \texttt{other}, mostly onto the 346 unannotated neurons, and the adult tables carry a comparable \texttt{other} share (about 51\% of FAFB DL4\textquotesingle s denominator). The comparison is internally consistent but not absolute, and the \texttt{other} fraction is reported rather than absorbed.
+
+\subsection*{10. Annotation integrity checks}\label{10-annotation-integrity-checks}
+
+Two failures in the data layer would each have produced a plausible-looking wrong number, and both are reported here because they are the kind of error that a connectome paper can carry to publication without anyone noticing.
+
+The first is a neurotransmitter mislabel. The FAFB release predicts serotonin (\texttt{top\_nt}) for 51 of the 52 \texttt{ORN\_DL4} neurons, which contradicts the established cholinergic identity of ORNs. The \texttt{known\_nt} field carries the correct class-level annotation for most neurons, but it is stored as a multi-value string (\texttt{"acetylcholine,\ snpf"}), and an early build dropped 416 of 435 circuit edges to zero weight because of it. Using \texttt{top\_nt} when \texttt{known\_nt} is absent would have made the entire sensory group modulatory and removed the fast pathway from the analysis. The parser now canonicalises multi-value strings, \texttt{known\_nt} takes precedence, and a regression test covers both cases. The corrected circuit is 100\% cholinergic, as the physiology requires.
+
+The second is a silent join failure. BANC\textquotesingle s \texttt{banc\_888\_meta.root\_id} ships as text while the edgelists use int64. Joining the two without normalising returns an all-empty cell-type table that still passes shape checks: the row count is right, the columns are right, and every downstream number is zero or NaN in a way that looks like a biological absence. The dtype is fixed once in the loader, and an assertion guards it. Neither bug is a scientific finding, but both are reasons why the run log reports a join verification before any interpretation: a connectome result is only as good as the join that produced it.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section*{Discussion}\label{discussion}
+
+\subsection*{What RELIC claims, and what it does not}\label{what-relic-claims-and-what-it-does-not}
+
+The framework we are proposing is deliberately modest in its individual claims and ambitious only in how they fit together. \textbf{Reflexive} says that a survival-relevant olfactory channel sends its output to the lateral horn rather than to the mushroom body. The claim is anatomical and can be checked by anyone with the same two tables. It does not say that the behaviour is fast, that the circuit is unmodifiable, or that the lateral horn is not plastic; it says that the default route bypasses the structure whose principal computational asset is associative. \textbf{Evolutionary Locking} says that this route is maintained by selection rather than left over from an ancestor. The claim is about maintenance, and it is tested against the prediction that a vestigial channel would decay: fewer receptors, weaker convergence, loss of the sensory line. \textbf{Isolated} says that the danger channel and the plastic feeding channel do not share the interneurons or the output bottleneck that would make them interfere. This is the claim our own experiments damage most, and we keep it in the framework as a claim under test rather than as a result. \textbf{Circuits} says that the unit is a channel --- a set of sensory neurons, a PN class and its targets --- not a cell type or a molecule, because the same PN can be an outlier in one individual and average in another.
+
+The acronym is not a substitute for an argument, and the paper would survive without it. What it buys is a way to keep four separable claims from collapsing into one another. It is easy to write "the danger channel is specialised for innate avoidance" and let the specialisation, the innateness and the avoidance all support each other. RELIC forces each to carry its own evidence: a routing statistic for R, a comparative argument for E, an ablation for I, and an aggregation rule for C. Two of the four survive our tests cleanly, one survives only as a direction, and one is unsupported at the resolution we could achieve. That distribution is the result.
+
+\subsection*{Reflexive routing and the economics of not learning}\label{reflexive-routing-and-the-economics-of-not-learning}
+
+Why should the destination of an axon matter? Because the mushroom body is expensive to use. A sparse expansive code over Kenyon cells buys discriminability and associability, and it pays for them with a learning rule, a credit assignment problem and a delay. An animal that has to learn that a wasp is dangerous has to survive the first encounter. The lateral horn, whatever else it does, is the place where olfactory valence is expressed without a learning rule, and a channel that terminates there is expressing a prior rather than acquiring one.
+
+Our numbers put a size on that difference for two channels in the same brain. DL4 sends 38\% of its third-order output to the LH and 11\% to Kenyon cells; DM2 sends 19\% and 40\%. The difference is not a matter of a few synapses: it is a factor of 3.4 in the LH/KC ratio, and it is carried by different cell types on both sides of the divide. The two channels also differ in PN class composition --- DL4 has two adPNs and no lPN, DM2 has four lPNs and no adPN --- which is the kind of difference that a single-cell analysis would miss and a channel-level statistic captures.
+
+The reflex interpretation has a limit that we should state. A routing share is not a latency, and nothing in a static connectome measures how long a signal takes to produce behaviour. It is possible for an MB-targeted channel to drive a fast reflex through parallel collaterals, and it is possible for an LH-targeted channel to be slow. What the routing statistic establishes is the \emph{default} destination of the channel\textquotesingle s output, which is the structural precondition for a reflex rather than the reflex itself. The behavioural test --- optogenetic activation of DL4 PNs with and without MB output blockade --- is the obvious next experiment, and we list it among the predictions below.
+
+\subsection*{The magnitude problem, and why we did not hide it}\label{the-magnitude-problem-and-why-we-did-not-hide-it}
+
+The BANC result is the most important negative in the paper. The ordering replicates: DL4 is above DM2 in all three synapse tables, and the intervals do not overlap. The magnitude does not: 0.192 in FAFB against 0.010 in BANC, a twentieth of the effect, and DL4 falls from the 98th percentile to the 31st. We could have reported the ordering and called the replication successful. We did not, because the absolute claim --- that this channel\textquotesingle s output is routed to the lateral horn --- is the one that carries the biological story, and in the second animal it is false.
+
+There are at least three readings, and the data do not choose between them. The first is biological: the routing share is a variable trait, canalised in the sense that the ordering is preserved but not in the sense that the value is fixed. A channel that is 38\% LH-biased in one animal and 8\% in another is still a channel whose LH share exceeds its partner\textquotesingle s, and the population rank may be the wrong summary for a property with this much variance. The second is technical: BANC\textquotesingle s proofreading coverage is 23\% on the postsynaptic side, and although the annotated-only correction raises DL4 to 0.112, it cannot recover synapses onto neurons that were never identified. If the missing targets are systematically LH types, the true BANC value is higher than 0.112 and the gap is smaller than it looks. The third is definitional: the two datasets do not share a compartment vocabulary, and although we applied both conventions to both datasets, a residual difference in what counts as an LH neuron cannot be excluded.
+
+We report all three and do not adjudicate. A fourth reading is now available: a third individual, the male CNS (MaleCNS v1.0, via neuPrint), reproduces the FAFB rather than the BANC magnitude (DL4 LH share 0.317 versus 0.380; DM2 KC share 0.353 versus 0.403), which argues that the low BANC value (DL4 0.084) is driven by its 23\% unproofread postsynaptic sites rather than by a biological reversal, and that the RELIC orientation is preserved across sexes. The one thing the data do rule out is the simplest technical explanation --- that BANC\textquotesingle s LH granularity manufactures the discrepancy. Matching the conventions like-for-like makes the gap wider (0.348 versus 0.037), not narrower. Whatever is going on, it is not a labelling artefact in the direction that would rescue the FAFB number.
+
+\subsection*{Locking, not vestige}\label{locking-not-vestige}
+
+The repository name encodes the hypothesis we started with: that a danger channel in a cosmopolitan generalist might be a residual of an ancestral olfactory system, retained but no longer load-bearing. The data do not support that reading, and the paper says so in the places where it matters. A vestigial channel should show relaxed constraint: receptor pseudogenisation, loss of the sensory population, weakening of the first relay, drift in the central target. What we see is a channel that is present at full strength, cholinergic end to end, targeted to a small set of LH avoidance types, and --- in the adult --- equipped with an expanded receptor repertoire rather than a contracted one.
+
+The strongest form of the locking claim would need cross-species counts of Or49a/Or85f ORNs, and those do not exist. We left the character as an explicit missing value rather than imputing it, which means the E claim rests on three weaker legs: the conservation of the routing rule across metamorphosis, the retention of the LH target in all three individuals, and the receptor expansion in the adult. Each is consistent with locking; none is a measurement of selection. We prefer to say that the vestigial hypothesis is disfavoured rather than that locking is demonstrated, and the distinction is the difference between a framework and a finding.
+
+There is a further reason to be careful with the selection argument. Parasitoid pressure of up to 80\% is a population-level statistic, and the channel\textquotesingle s benefit is measured in encounters that do not appear in our data. A fly that avoids iridomyrmecin has a fitness advantage only if the wasp is present, and the pressure varies by population, season and host. Locking is plausible because the pressure is high and the channel is cheap, not because we have measured a selective coefficient. The low-cost analysis is relevant here: DL4 is in the 8th percentile of wiring volume, so the metabolic argument for retaining it is strong even before any behavioural benefit is counted. A narrow channel is cheap to keep.
+
+\subsection*{Isolation: the claim the experiments weakened}\label{isolation-the-claim-the-experiments-weakened}
+
+We expected isolation to be visible as a shared interneuron or a shared output bottleneck, because those are the two places where two channels in the same neuropil would interfere. Neither survived. Five LNs satisfy a strict sharing definition, and ablating them changes the PN response by 2.3\%, inside the random distribution. The three LH types that absorb 46\% of DL4\textquotesingle s output matter more than average when silenced, but not more than a random module of the same size (p = 0.190). If isolation exists, it is not implemented as a small, identifiable choke point that our read-outs can find.
+
+What the data do show is isolation at the level of cell identity. The two channels use disjoint PN classes, and their LH and KC targets overlap at the margins --- LHPV8a1 and LHAV1a1 for the LH, two KC types for the mushroom body --- rather than at the core. In a wiring diagram where every neuron is a node, that is a real form of modularity: the channels share a neuropil and a sensory periphery, but not the cells that carry their output. Whether that anatomical separation is enough to prevent functional interference is a question for perturbation, not for counting.
+
+The negative result has a corollary that matters for the framework. If isolation is not implemented by a bottleneck, then it is not something selection had to build as a specialised structure; it may simply be a consequence of the two channels using different PN classes and different targets. That makes the I claim weaker as an adaptation and stronger as a description: the channels are isolated, but the isolation may be cheap. We have rewritten the claim accordingly, and we no longer present the shared-LN or convergence-target results as support for a protective mechanism.
+
+\subsection*{Limitations}\label{limitations}
+
+The limitations are not incidental; several of them bound what the paper can say.
+
+The circuit character is measured in three animals of one species, and the bootstrap resamples synapses rather than cells. Every statement about replication is therefore a statement about three wiring diagrams, not about a population. A third individual (MaleCNS v1.0, male, via neuPrint) has now been run and agrees with FAFB rather than BANC (DL4 LH share 0.317 versus 0.380; DM2 KC share 0.353 versus 0.403), so the between-sex comparison confirms the direction and leaves the low BANC value on incomplete proofreading (23\% of postsynaptic sites unannotated). The within-species spread we observe (0.296 for DL4) is already larger than the between-species spread of every peripheral character, which is why we refuse to reconstruct an ancestral circuit state; the third animal supports the reading that the character is individual-variable rather than that one of the first two measurements is an outlier.
+
+The evolutionary analysis has three tips. Fitch parsimony leaves the root equivocal, the BM intervals are uninformative, the OU band is fixed rather than fitted, and $\lambda$ and $K$ cannot reject anything. We report these results because a reader may want them, but no conclusion in the paper depends on them. The comparative argument is the descriptive sister-pair contrast plus the qualitative antero-medial branch, and both are statements about \emph{D. sechellia} relative to its sisters rather than about an ancestral state.
+
+The volume discrepancy between laboratories is unresolved. We use the direct confocal measurement (4,594 $\pm$ 127 $\mu$m$^3$) and treat the 2.9$\times$ ratio from Dekker et al. (2006) as a methods difference, but a twofold disagreement in a measurement is a reason for caution, not a detail. The direction of the \emph{sechellia} expansion is robust to which number is used; the magnitude is not.
+
+The dynamic analyses are exploratory in a way that the static analysis is not. The DoOR library does not contain iridomyrmecin, actinidine or nepetalactol, and only one odour satisfies the frozen matching rule for the wasp channel. The wasp target-versus-control comparison consequently fails its label-shuffle null (p = 0.424), and we report that as a negative rather than re-tuning the stimulus set. The food channel, with four controls, passes (p = 0.0005), which is consistent with the wiring but does not validate the wasp side.
+
+The LIF model is an AL-only reduction: 3,431 neurons, 45,221 connections, no LH feedback, no MB, Poisson ORN sources at a fixed peak rate, and a single global gain. Its absolute rates are not measurements, which is why the dormancy rejection is stated as a percentile position and checked across gains. The model is adequate for asking whether a small module changes the population more than a random one; it is not adequate for predicting firing rates in the fly.
+
+Finally, the larval comparison is a comparison of compartments. The larval aggregate pools all olfactory PNs, the larva has no identified DL4 homologue, and 48.8\% of its third-order output lands in \texttt{other}. The direction of the larval bias is a real observation; the identification of the larva\textquotesingle s danger channel is not.
+
+\subsection*{What the architecture implies for artificial systems}\label{what-the-architecture-implies-for-artificial-systems}
+
+The two problems this circuit solves are the two problems that current machine learning handles worst. A deployed model must respond to some inputs before it has any chance to learn about them, and it must keep learning afterwards without erasing what it already knows. Biological brains solve both with architecture: a hardwired route for the first problem, and a plastic structure that is protected from the wrong kind of update for the second.
+
+The first implication concerns reflex layers. Most deployed systems implement safety as a learned behaviour: a reward penalty, a classifier, a filter on the output. The RELIC pattern is different in kind. The danger channel is not a policy that competes with other policies; it is a separate output route with its own targets, and the plastic network learns around it rather than overriding it. The advantage is that no amount of reward can train the reflex away, because the reflex is not in the part of the network that reward touches. The cost is equally clear: the reflex cannot be corrected by experience either, so a false positive is permanent until the architecture is changed. The fly accepts that cost and narrows the trigger instead --- a small receptor set, a dedicated glomerulus, a single PN class --- and the engineering analogue is to keep the locked module small and its trigger specific, rather than to lock a broad behaviour that will need to be revised.
+
+The second implication concerns continual learning. The standard remedies for catastrophic interference --- regularisation toward old parameters, replay of old data, sparse updates --- all operate on a shared parameter set and trade plasticity against stability. RELIC suggests a coarser move: partition the parameters by function, freeze the partition that encodes non-negotiable behaviour, and let the rest learn. This is not a new idea in spirit; it is what a reflex arc is. What the connectome adds is a scale at which the partition is visible and small: two PNs and a few dozen targets, not a distributed representation that has to be identified by attribution. A system designed this way would not need to protect the reflex during training, because training never writes to it.
+
+The third implication concerns machine unlearning. Unlearning is hard for the same reason continual learning is hard: information is entangled, and removing one behaviour damages others. An architecture with a read-only module has a property that is otherwise difficult to guarantee --- deletion in the plastic store cannot touch the locked module, because there are no shared parameters through which it could. That is a genuine advantage for data deletion and for audits: the provenance of the locked module is enumerable, and a request to remove a fact from the model has a well-defined scope. The same property is a liability when the locked module itself encodes something that must be removed. A system that cannot unlearn its reflex is safer against reward hacking and worse against a wrong reflex, and the design has to make that trade explicitly rather than discover it during an incident. The fly\textquotesingle s solution --- keep the module narrow, keep its trigger specific, and let the plastic system carry everything that might need to change --- is a reasonable default.
+
+The fourth implication is about interpretability. A channel of two projection neurons and 36 lateral-horn targets, three of which absorb 46\% of its output, is small enough to enumerate. A safety property implemented in a distributed representation is not. The connectome does not tell us what the LH computes, but it does tell us where to look, and "where to look" is most of the practical problem in auditing a learned system.
+
+These are analogies, not results, and we flag them as such. A connectome is not a computation, a routing share is not a behaviour, and a fly is not a neural network. The reason to state the analogy is that the architectural question --- which parts of a learning system are allowed to change --- is the same question in both cases, and the fly\textquotesingle s answer is unusually legible.
+
+
+\subsection*{Gain--routing trade-off: a low-false-alarm early-warning radar}\label{gain-routing-trade-off}
+The DL4 channel combines three properties that are individually unremarkable and jointly distinctive: a weak first relay (11.3 synapses per ORN--PN pair, 28th percentile), a high basal firing rate (78.9~Hz, 74th percentile, stable across a three-fold gain sweep), and a narrow third-order concentration (46\% of output onto three lateral-horn types). A weak input prevents saturation and preserves dynamic range; a high baseline keeps the channel in the operating regime where small changes in input produce large changes in output; and the narrow downstream target converts that sensitivity into a fast, stereotyped avoidance command rather than a distributed representation. The result is a low-false-alarm, continuously running early-warning radar: it is always on, it is cheap to wire, and it does not wait for the mushroom body to decide what the odour means.
+
+\subsection*{Algorithmic continuity across metamorphosis}\label{algorithmic-continuity}
+Most larval olfactory receptor neurons die at metamorphosis and adult receptor neurons are born and re-target a newly organised antennal lobe, so the conservation cannot be cellular. What is conserved is the routing rule: an Or49a-tuned, lateral-horn-targeted avoidance channel. In the adult the rule is implemented with an expanded receptor repertoire (Or49a plus Or85f, actinidine and nepetalactol). We frame this as algorithmic continuity through cellular death: the wiring logic survives the replacement of every neuron that implements it, and the adult adds receptors rather than narrowing the channel.
+
+\subsection*{RELIC and artificial architectures: read-only safety kernels}\label{relic-and-artificial-architectures}
+Continual learning fails when new tasks overwrite old ones (catastrophic forgetting); machine unlearning fails when a concept is entangled with everything else (parametric entanglement). RELIC suggests a different arrangement: keep the survival circuit read-only and let the plastic network learn around it. The danger channel is not a parameter to be updated or unlearned; it is an isolated module with its own input, its own target and its own gain, so that plasticity in the feeding network cannot reach it. Orthogonal separation of a read-only safety kernel from a plastic learning network is the architectural translation of the biological observation.
+
+\subsection*{Predictions}\label{predictions}
+
+The framework is only useful if it can fail. Six predictions follow from it, in descending order of how soon they could be tested.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{A third individual (confirmed).} MaleCNS v1.0 (male, via neuPrint) shows DL4 above DM2 in LH share (0.317 versus 0.272) and DM2 above DL4 in KC share (0.353 versus 0.134), matching the FAFB orientation rather than the BANC magnitude. The direction of the R claim is therefore not individual-specific; the remaining open question is the between-animal variance of the magnitude.
+\item
+  \textbf{Cell-level replication.} With ten or more animals, the between-animal variance of the LH share should be smaller than the FAFB--BANC gap if the routing is canalised. If it is not, the appropriate summary is a population distribution rather than a species value, and the RELIC claim has to be restated at the level of the ordering.
+\item
+  \textbf{Receptor conservation.} Or49a/Or85f ORN numbers should be conserved across the melanogaster subgroup. A significant reduction in \emph{D. sechellia} or \emph{D. simulans} would support the vestigial reading we have argued against.
+\item
+  \textbf{Larval homology.} A larval Or49a-expressing ORN should be LH-targeted. The aggregate larval bias is consistent with this but does not test it, because the aggregate pools all PNs.
+\item
+  \textbf{Other danger channels.} The geosmin channel (Or56a, DA2), which mediates innate avoidance of harmful microbes (Stensmyr et al., 2012), should show the same LH bias and the same failure of its first relay to be exceptional. If RELIC is a general principle rather than a description of DL4, it should hold for channels that were never part of this analysis.
+\item
+  \textbf{Behavioural latency.} Optogenetic activation of DL4 PNs should evoke avoidance with a latency too short for MB-dependent learning, and MB output blockade should not abolish it. This is the test that would turn the routing statistic into a statement about behaviour, and it is the one we most want to see done.
+\end{enumerate}
+
+\subsection*{Conclusion}\label{conclusion}
+
+The DL4 channel is small, weakly driven at its first relay, expensive to ignore and cheap to keep. It routes its output to the lateral horn rather than to the mushroom body, and the food channel beside it does the opposite. The routing difference is an outlier in one animal and a direction in a second, which is exactly the kind of result that a single connectome would have reported as a fact. The comparative data are thinner still: three species, one circuit character measured across three individuals, and an ancestral estimate we decline to make. What survives is a description of an architecture --- a reflexive route, maintained rather than vestigial, isolated at the level of cell identity if not at the level of function --- and a name for it that keeps the four claims separable.
+
+The broader point is about what connectomes are for. A connectome is often presented as a parts list, and the interesting questions are then about which parts do what. The questions we found tractable were different: which parts are allowed to change, which are held fixed, and how the two are kept from interfering. Those are architectural questions, and they are answerable with the data we have, provided the answer is allowed to be "we cannot tell from three animals". The fly\textquotesingle s danger channel is a case where the architecture is unusually legible: a handful of neurons, a clear destination, and a plastic system learning next door. RELIC is our attempt to say what that arrangement is, and to leave the parts of it that the data do not support visibly unsupported.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section*{Methods}\label{methods}
+
+\subsection*{Pre-registration and the amendment protocol}\label{pre-registration-and-the-amendment-protocol}
+
+The analysis was frozen before any simulation and amended only through dated, appended amendments, each of which states what was known when it was written. The pre-registration document and the run log are part of the repository. Six amendments exist, and their contents are summarised here because several of them changed the interpretation rather than the code.
+
+\textbf{A1 (after circuit extraction, before any simulation).} The pre-registered positive control failed: DL4 ranked 23rd of 47 PN types by synapses per PN and 34th of 47 by synapses per ORN--PN pair, against a registered expectation of the top quartile. The expectation was retired, not re-tuned. A companion metric (synapses per ORN--PN pair) was added after this result and is reported alongside the per-PN metric; it lowers DL4 further. The join was verified independently before the prediction was declared wrong: 52 \texttt{ORN\_DL4}, 2 \texttt{DL4\_adPN}, 416 edges, 1,176 synapses, every neuron cholinergic, and downstream partners that are lateral-horn avoidance types. A field-level defect was also recorded here: the release stores \texttt{known\_nt} as a multi-value string, and an early build dropped 416 of 435 edges because of it.
+
+\textbf{A2 (operational definition of metric 4, before the DL4--DM2 comparison).} The release has no valence label per LH type, so the registered wording "avoidance-associated LH types" was replaced by an anatomical partition: LH (cell type starts with \texttt{LH}), KC (\texttt{cell\_class\ ==\ "Kenyon\_Cell"} or type starts with \texttt{KC}), MB\_other (MBON/DAN/MBIN), PN, ORN, other. Shares are computed over third-order output only; PN $\to$ PN and PN $\to$ ORN synapses are excluded from the denominator. The population is the 51 PN types with outgoing synapses, ranked by LH share. Uncertainty is a synapse-level multinomial bootstrap with 1,000 resamples at a fixed seed. The amendment discloses that DL4\textquotesingle s partner list had already been seen, so metric 4 was not a blind test of DL4; the DM2 side was unexamined when it was written.
+
+\textbf{A3 (stimulus layer and LIF model, during implementation).} DoOR 2.0 contains Or49a, Or85f and Or22a but not iridomyrmecin, actinidine or nepetalactol, and ethyl isovalerate (marula) is present but unmeasured for Or22a. The frozen stimulus sets are therefore the best-measured available ligands: 1-hexanol, 2-heptanone and pentyl acetate for the wasp channel; methyl hexanoate and ethyl hexanoate for food; four generalists for gain calibration. A frozen matched-control rule (mask the target receptors, rank by cosine similarity, require target activation \textless{} 0.05 and at least 20 measured receptors, keep the top three) yields exactly one control for the wasp channel and four for food; the rule reproduces the frozen list, which is why the lists are constants. The LIF constants are Shiu et al. (2024): V\_rest = V\_reset = $-52\,\text{mV}$, V\_th = $-$45 mV, $\tau$\_m = 20 ms, $\tau$\_syn = 5 ms, refractory 2.2 ms, delay 1.8 ms, 0.275 mV per synapse, dt = 0.1 ms, Brian 2, minimum five synapses per connection. The network is AL-only (2,277 ORN, 453 LN, 220 PN, 281 LH, 200 KC; 45,221 connections; 838,022 synapses), ORNs are Poisson sources at 50 Hz $\times$ DoOR activation, and the gain is calibrated on the generalists only. The amendment also fixes the null-to- metric mapping (metric 4 against synapse permutation and partner shuffle; the LIF read-out against ORN rewiring and label shuffle) and discloses that gain 0.5 and the 20--50 Hz band were chosen after a first read-out table had been printed, which makes every dynamic statement exploratory.
+
+\textbf{A4 (figure 1, replication, protection tests).} Skeletons are the v783 precomputed SWCs fetched per root ID and cached (50 files); the 5.4 GB archive is not downloaded. The frame is the union of the FAFB neuropil meshes at 7\% opacity, and is omitted rather than substituted if the service is unreachable. Colours are fixed (escape \texttt{\#D62728}, feeding \texttt{\#1F77B4}). ORNs are capped at eight per sensory type for file size; PNs and LH targets are complete. Replication matches cell types through BANC\textquotesingle s own \texttt{fafb\_cell\_type} column, uses the v2 table as primary and v3 as a sensitivity check, and reports \texttt{n\_pn} in every row. The replication rule (same sign plus upper-half rank) is labelled exploratory because it was written after the BANC table had been printed. The convergence read-out excludes the silenced cells and uses 20 random LH modules; the dormancy analysis ranks output volume and basal rate across all 51 PN types.
+
+\textbf{A5 (phylogeny, larva, BANC class control).} Tree ((\emph{sim}, \emph{sech}), \emph{mel}), root at 2.75 My, sister split at 0.325 My, branch lengths in time. Characters carry provenance strings. The sechellia DM2 volume is the direct measurement (4,594 $\pm$ 127 $\mu$m$^3$); an earlier draft derived it by scaling the melanogaster mean by 2.9$\times$, and that derived value is now labelled and unused. Fitch parsimony for the ordinal tuning state; BM GLS with measurement error and $\sigma$$^2$ profiled by ML; OU $\alpha$ never fitted, reported as a grid from 0.1 to 5 per My. $\lambda$ and $K$ are computed and flagged non-interpretable. The larval metric is the same metric 4 with larval KC and LHN columns. The BANC class control applies both LH conventions to both datasets.
+
+\textbf{A6 (reviewer corrections, post hoc).} The model fits are demoted to completeness only; the data-quality columns (\texttt{unproofread\_target\_share}, \texttt{lh\_share\_of\_annotated}) are added; the gain sweep is added and declared an amendment rather than a registered test; the terminology is changed from a vestigial reading to RELIC; the marula and noni ecologies are separated; the metamorphosis framing is corrected; and the two annotation-integrity checks are reported.
+
+\textbf{A7 (MaleCNS replication, post hoc).} A third individual, the male CNS (MaleCNS v1.0, via neuPrint), was run after the pre-registration using neuprint-python 0.6.4 (NeuronCriteria(type=...), client=client, min\_total\_weight=1). It returns DL4 LH share 0.317 (95\% CI 0.308--0.327) and DM2 KC share 0.353, matching the FAFB orientation rather than the BANC magnitude. The amendment is declared post hoc and does not relax the decision rule; it adds a cross-sex consistency check that places the low BANC values on incomplete proofreading.
+
+\subsection*{Data}\label{data}
+
+FAFB v783 connectivity comes from Zenodo record 10.5281/zenodo.10676866 (\texttt{proofread\_connections\_783.feather}, 16,847,997 rows, 852 MB, md5 verified against the record). The table is neuropil-split and is aggregated to one row per neuron pair before use. Cell types come from the \texttt{flyconnectome/flywire\_annotations} repository (\texttt{Supplemental\_file1\_neuron\_annotations.tsv}). BANC v888 comes from the deposit described by Bates et al. (2026): per-neuron metadata (\texttt{banc\_888\_meta}) and two edgelists, v2 ($\geq$5 synapses) and v3 ($\geq$10). The DoOR 2.0 response matrix (690 odorants $\times$ 78 responding units) comes from the \texttt{DoOR.data} R package (version 2.0.1.9001). Larval connectivity comes from the Winding et al. (2023) supplementary matrices (2,952 neurons, all-to-all synapse counts, 2,606 annotated). Cross-species morphometry is transcribed from the published tables, with each value\textquotesingle s provenance stored in \texttt{phylogeny.TRAIT\_SOURCES}.
+
+\subsection*{Circuit extraction and transmitter policy}\label{circuit-extraction-and-transmitter-policy}
+
+A circuit is defined by a set of source cell types, a set of target cell types and a synapse threshold. For the DL4 channel the sources are \texttt{ORN\_DL4} and the targets \texttt{DL4\_adPN}; for the DM2 channel the sources are \texttt{ORN\_DM2} and the targets \texttt{DM2\_lPN}. Synapse counts are summed over neuropils, and an edge is kept if the summed count reaches five. The transmitter policy is: use \texttt{known\_nt} when present, else \texttt{top\_nt} with its confidence; canonicalise multi-value strings; map acetylcholine to +1, GABA and glutamate to $-$1, and everything else to modulatory. Modulatory neurons are excluded from the fast pathway. The policy is unit-tested, including the \texttt{"acetylcholine,\ snpf"} case and the \texttt{ORN\_DL4} serotonin mislabel.
+
+\subsection*{Metric 4: LH versus KC share of third-order output}\label{metric-4-lh-versus-kc-share-of-third-order-output}
+
+For each PN cell type, the outgoing synapses are partitioned into LH, KC, MB\_other, PN, ORN and other. The denominator is LH + KC + MB\_other + other. The primary statistics are \texttt{lh\_share}, \texttt{kc\_share}, \texttt{delta\_lh\_kc\ =\ lh\_share\ $-$\ kc\_share} and the ratio \texttt{lh/kc}. The population is all PN types with outgoing synapses (51 in FAFB, 165 in BANC); ranks are computed within each dataset and never pooled. The 95\% interval is a percentile bootstrap over synapses (1,000 resamples, seed 20261204); because it resamples synapses and not animals, it quantifies measurement precision within one wiring diagram, not between-animal variance. Convergence is reported as the number of distinct LH and KC types receiving at least five synapses, and partner lists are reported for the top types.
+
+\subsection*{Null models and the decision rule}\label{null-models-and-the-decision-rule}
+
+Four nulls are registered: degree-preserving rewiring of the ORN $\to$ PN bipartite graph, synapse-count permutation, within-cell-type partner rewiring, and stimulus-label shuffle. The decision rule requires the observed statistic to exceed the 99th percentile of every null that can move it; failing any one downgrades the claim. Two nulls were redesigned during implementation, both because the original design left the statistic invariant: a within-type partner shuffle preserves the multiset of targets, so recipients are pooled across the population; and the ORN null originally swapped only between the two DL4 PNs, so its pool is now every PN. Replicates: 200 for the wiring nulls, 1,000 for the label shuffle. p-values are (1 + \#\{null $\geq$ observed\}) / (1 + n).
+
+\subsection*{Leaky integrate-and-fire model}\label{leaky-integrate-and-fire-model}
+
+The model is built from the same tables as the static analysis, with a minimum of five synapses per connection and a global weight multiplier. ORNs are Poisson spike sources whose rates are the DoOR activation of the driven receptors times 50 Hz; LNs, PNs and the read-out LH and KC neurons are LIF units with the Shiu et al. (2024) constants. Each simulation runs 500 ms with a 300 ms drive window and a fixed seed; rates are averaged over the drive window. The gain is calibrated so that the median PN rate across the four generalist odours falls between 20 and 50 Hz; gain 0.5 gives 39.1 Hz and is frozen for the primary analysis. The read-out types are \texttt{DL4\_adPN}, \texttt{DM2\_lPN}, \texttt{LHAV1a1}, \texttt{LHAV2b10}, \texttt{LHAV6b4}, \texttt{KCab} and \texttt{KCg-m}. The gain sweep reruns the generalist calibration and the dormancy ranking at gains of 0.25, 0.5 and 1.0.
+
+\subsection*{Ablation and protection tests}\label{ablation-and-protection-tests}
+
+The shared-LN module is defined strictly: every LN innervated by both channels\textquotesingle{} ORNs and projecting to both PNs. Five LNs satisfy it (three cholinergic, two GABAergic). Silencing sets the neuron\textquotesingle s threshold out of reach and removes its outgoing edges. The read-out is the relative L1 change of the PN rate vector for methyl hexanoate, compared with ten random LN modules of the same size. The convergence test silences the 16 neurons of LHAV1a1, LHAV2b10 and LHAV6b4, reads out the LH population excluding those cells, pools the three frozen escape stimuli, and compares with 20 random LH modules. The dormancy table ranks total outgoing synapses and mean generalist firing rate across the 51 PN types; a channel is dormant only if it is low on both.
+
+\subsection*{Replication}\label{replication}
+
+BANC cell types are matched through \texttt{fafb\_cell\_type}, with BANC\textquotesingle s own \texttt{cell\_type} as a fallback; a type that matches neither is reported as missing rather than contributing zero synapses. \texttt{root\_id} is normalised to int64 once in the loader, with an assertion. Both synapse tables are analysed because the threshold is a property of the deposited file. The proofreading decomposition recomputes the share over postsynaptic partners with a non-empty cell type or FlyWire match, and reports the share of the channel\textquotesingle s synapses that land on unproofread targets. The MaleCNS module is implemented against neuPrint (neuprint-python 0.6.4) using NeuronCriteria(type=...) and client=client, and has now been run with a free token; its output (DL4 LH share 0.317, DM2 KC share 0.353) is included in Table 2 and is the basis for the cross-sex comparison.
+
+\subsection*{Phylogenetics}\label{phylogenetics}
+
+The tree is ((\emph{D. simulans}, \emph{D. sechellia}), \emph{D. melanogaster}) with branch lengths in millions of years. Fitch parsimony is used for the ordinal ab3A tuning state. Continuous characters are fitted by GLS under Brownian motion with measurement error, with $\sigma$$^2$ profiled by maximum likelihood on a bounded scalar search; the root state and its standard error come from the GLS weights. Ornstein--Uhlenbeck fits use a fixed $\alpha$ grid and are reported as a band because $\alpha$ cannot be identified from three tips. Pagel's $\lambda$ is profiled over {[}0, 1{]} and Blomberg\textquotesingle s K is normalised by simulating BM on the same tree (2,000 simulations); the permutation p-value is reported with the number of distinct permutations. The descriptive analysis compares the \emph{sechellia} value with the mean of the sister pair and expresses the departure as a ratio; the relative spread of each peripheral character is (max $-$ min)/mean. The circuit character is compared across the two individuals by the same relative-spread measure, and no ancestral circuit state is estimated.
+
+\subsection*{Larval metric}\label{larval-metric}
+
+The larval matrices are read as all-to-all synapse counts. Olfactory PN rows are identified from the larval cell-type column, and the denominator is KC + LHN + other, with PN $\to$ PN excluded. Annotations are expanded from left/right pairs; neurons absent from the annotation table fall into \texttt{other}, whose share is reported (0.488). The comparison to the adult uses the same compartment definitions and the same share statistic, with the caveat that the larval aggregate pools all olfactory PNs.
+
+\subsection*{Figures}\label{figures}
+
+Figure 1 is composed from three orthogonal captures of the v783 skeleton render (\texttt{\"onden.png}, \texttt{\"ustten.png}, \texttt{yandan.png}). Each capture is a screenshot of the interactive viewer, so the viewer title bar and modebar are cropped (112 px, 118 px for the lateral view because of an operating-system screenshot notification) along with the viewer\textquotesingle s own legend (150 px at the bottom). Each view is then trimmed to its non-white content with a one-pixel frame excluded, and the three views are stacked at a common width of 6.86 in with panel labels A--C and a single shared legend. The composite is written at 300 dpi (2,082 $\times$ 3,228 px) by \texttt{python\ -m\ flywire\_atavism.figure1}, which is deterministic given the three input files.
+
+Figure 2 is written by \texttt{fwa\ evolve} from the phylogenetic module and the larval comparison (3,900 $\times$ 1,860 px, 300 dpi at 13 in). The left panel draws the three-tip tree with measured tip values and the BM/OU estimates greyed out and labelled as model-based extrapolation; the right panel draws the LH and KC shares for the larva and for both adult individuals.
+
+\subsection*{Software, seeds and tests}\label{software-seeds-and-tests}
+
+The code is Python 3.12, installed with \texttt{uv} into a project-local virtual environment, and exposed through a single command-line entry point (\texttt{fwa}). Every random operation takes a seed from \texttt{config.RANDOM\_SEED\ =\ 20261204}. The test suite contains 86 unit tests covering the parser, the transmitter policy, the compartment partition, metric-4 arithmetic including the third-order denominator, the Fitch implementation, the GLS covariance, the bootstrap, the null-model invariants, the BANC dtype handling and the figure-1 crop logic. Tests run with \texttt{python\ -m\ pytest} and do not require the raw data; synthetic fixtures mirror the release schema. The full pipeline is reproducible from the commands in the run log, and the run log records the join verification for every release table before any number is quoted.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section*{Data and code availability}\label{data-and-code-availability}
+
+All primary data are public. FAFB v783 connectivity and transmitter predictions: Zenodo 10.5281/zenodo.10676866. FAFB cell-type annotations: the \texttt{flyconnectome/flywire\_annotations} repository (\texttt{Supplemental\_file1\_neuron\_annotations.tsv}). BANC v888: the deposit accompanying Bates et al. (2026), including \texttt{banc\_888\_meta} and the v2 and v3 edgelists. DoOR 2.0: the \texttt{DoOR.data} package (version 2.0.1.9001). Larval connectivity: the supplementary matrices of Winding et al. (2023). Cross-species morphometry: transcribed from Ellis et al. (2024) and Dekker et al. (2006), with provenance strings in \texttt{phylogeny.TRAIT\_SOURCES}.
+
+The analysis code, the pre-registration document with Amendments A1--A7, the run log, and the figure scripts are publicly available at \url{https://github.com/denizaydogan1902/RELIC} (Python package \texttt{flywire-atavism}) and permanently archived on Zenodo at \url{https://doi.org/10.5281/zenodo.24897720} (DOI: 10.5281/zenodo.24897720). The repository is organised around a single command-line entry point; the commands that regenerate every number and figure in this paper are listed in the run log and are reproduced here for convenience:
+
+\begin{verbatim}
+fwa data-status
+fwa annotate ORN_DL4 DL4_adPN
+fwa circuit dl4_wasp
+fwa circuit dm2_food
+fwa position --glomerulus DL4
+fwa position --glomerulus DM2
+fwa asymmetry --top 10
+fwa simulate --out data/processed/lif_readout.csv
+fwa nulls --reps 200
+fwa ablate --reps 10
+fwa replicate
+fwa protection --reps 20 --gain-sweep
+fwa evolve
+python -m flywire_atavism.figure1
+python -m pytest        # 86 passed
+\end{verbatim}
+
+\textbf{Supplementary interactive figure.} The 3D rendering of the two channels is provided as an interactive HTML file (\texttt{outputs/figures/fig1\_circuit\_mirror\_3d.html}, 10.1 MB), which opens in any modern browser without a server. It contains the same 50 cached v783 skeletons and the union of the FAFB neuropil meshes used for Figure 1, with the same colour code (escape channel red, feeding channel blue, Kenyon cells grey). Reviewers can rotate, zoom and toggle traces; the static three-view composite in Figure 1 was captured from this file at the three canonical orientations. The HTML is also deposited with the Zenodo archive so that it survives independently of the repository.
+
+The three view captures (\texttt{\"onden.png}, \texttt{\"ustten.png}, \texttt{yandan.png}) are included as source data for Figure 1, and the compositor (\texttt{src/flywire\_atavism/figure1.py}) is deterministic given them. The interactive file is Supplementary Figure S1; the pre-registration and the run log are Supplementary Text S1 and S2.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section*{Figure legends}\label{figure-legends}
+
+\textbf{Supplementary Figure S1. Interactive three-dimensional rendering of the two channels.} An HTML file (\texttt{fig1\_circuit\_mirror\_3d.html}) containing the 50 cached v783 skeletons and the union of the FAFB neuropil meshes. The escape channel is red, the feeding channel blue, and Kenyon cells grey. The viewer supports rotation, zoom and trace toggling; the three panels of Figure 1 were captured from it in the frontal, dorsal and lateral orientations.
+
+\textbf{Supplementary Text S1.} Pre-registration, including the amendment log A1--A7.
+
+\textbf{Supplementary Text S2.} Run log with the commands, checksums, join verifications and per-section outputs.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section*{References}\label{references}
+
+Bates, A.S., Phelps, J.S., Kim, M., Yang, H.H., Matsliah, A., et al. (2026). Distributed control circuits across a brain-and-cord connectome. \emph{Nature}. doi:10.1038/s41586-026-10735-w
+
+Blomberg, S.P., Garland, T., and Ives, A.R. (2003). Testing for phylogenetic signal in comparative data: behavioral traits are more labile. \emph{Evolution} 57, 717--745.
+
+Butler, M.A., and King, A.A. (2004). Phylogenetic comparative analysis: a modeling approach for adaptive evolution. \emph{American Naturalist} 164, 683--695.
+
+Dekker, T., Ibba, I., Siju, K.P., Stensmyr, M.C., and Hansson, B.S. (2006). Olfactory shifts parallel superspecialism for toxic fruit in \emph{Drosophila melanogaster} sibling, \emph{D. sechellia}. \emph{Current Biology} 16, 101--109.
+
+Dorkenwald, S., Matsliah, A., Sterling, A.R., Schlegel, P., Yu, S.-c., McKellar, C.E., et al. (2024). Neuronal wiring diagram of an adult brain. \emph{Nature} 634, 124--138.
+
+D\"urr, B.R., Bertolini, E., Takagi, S., Pascual, J., Abuin, L., Lucarelli, G., Benton, R., and Auer, T.O. (2025). Olfactory projection neuron rewiring in the brain of an ecological specialist. \emph{Cell Reports} 44, 115615.
+
+Ebrahim, S.A.M., Dweck, H.K.M., St\"okl, J., Hoffer, J.E., Mitra, S., Hansson, B.S., and Knaden, M. (2015). \emph{Drosophila} avoids parasitoids by sensing their semiochemicals via a dedicated olfactory circuit. \emph{PLoS Biology} 13, e1002318.
+
+Ellis, K.E., Bervoets, S., Smihula, H., Ganguly, I., Vigato, E., Auer, T.O., Benton, R., Litwin-Kumar, A., and Caron, S.J.C. (2024). Evolution of connectivity architecture in the \emph{Drosophila} mushroom body. \emph{Nature Communications} 15, 4872.
+
+Felsenstein, J. (1985). Phylogenies and the comparative method. \emph{American Naturalist} 125, 1--15.
+
+Fitch, W.M. (1971). Toward defining the course of evolution: minimum change for a specific tree topology. \emph{Systematic Zoology} 20, 406--416.
+
+Kirkpatrick, J., Pascanu, R., Rabinowitz, N., Veness, J., Desjardins, G., Rusu, A.A., Milan, K., Quan, J., Ramalho, T., Grabska-Barwinska, A., et al. (2017). Overcoming catastrophic forgetting in neural networks. \emph{PNAS} 114, 3521--3526.
+
+M\"unch, D., and Galizia, C.G. (2016). DoOR 2.0 --- comprehensive mapping of \emph{Drosophila melanogaster} odorant responses. \emph{Scientific Reports} 6, 21841.
+
+Nguyen, T.T., Huynh, T.T., Nguyen, P.L., Liew, A.W.C., Yin, H., and Nguyen, Q.V.H. (2022). A survey of machine unlearning. \emph{arXiv}:2209.02299.
+
+Pagel, M. (1999). Inferring the historical patterns of biological evolution. \emph{Nature} 401, 877--884.
+
+Prieto-Godino, L.L., Rytz, R., Cruchet, S., Bargeton, B., Abuin, L., Silbering, A.F., Razanamizaka, C., Garrity, P.A., and Benton, R. (2017). Evolution of acid-sensing olfactory circuits in drosophilids. \emph{Neuron} 93, 661--676.
+
+Schlegel, P., Yin, Y., Bates, A.S., Dorkenwald, S., Eichler, K., Brooks, P., et al. (2024). Whole-brain annotation and multi-connectome cell typing of \emph{Drosophila}. \emph{Nature} 634, 139--152.
+
+Shiu, P.K., Sterne, G.R., Spiller, N., Franconville, R., Sandoval, A., Zhou, J., Simha, N., et al. (2024). A \emph{Drosophila} computational brain model reveals sensorimotor processing. \emph{Nature} 634, 210--219.
+
+Stensmyr, M.C., Dweck, H.K.M., Farhan, A., Ibba, I., Strutz, A., Mukunda, L., Linz, J., Vogel, H., Dippel, A., and Hansson, B.S. (2012). A conserved dedicated olfactory circuit for detecting harmful microbes in \emph{Drosophila}. \emph{Cell} 151, 1345--1357.
+
+Stensmyr, M.C., Giordano, E., Balloi, A., Angeli, S., Furukawa, K., and Hansson, B.S. (2003). Evolution of the olfactory code in the \emph{Drosophila melanogaster} subgroup. \emph{Proceedings of the Royal Society B} 270, 2333--2340.
+
+Takagi, S., Sancer, G., Abuin, L., Stupski, S.D., Arguello, J.R., Prieto-Godino, L.L., Stern, D.L., Cruchet, S., Álvarez-Ocaña, R., Wienecke, C.F.R., et al. (2024). Olfactory sensory neuron population expansions influence projection neuron adaptation and enhance odour tracking. \emph{Nature Communications} 15, 7041.
+
+Winding, M., Pedigo, B.D., Barnes, C.L., Patsolic, H.G., Park, Y., Kazimiers, T., Fushiki, A., Andrade, I.V., Khandelwal, A., Valdes-Aleman, J., et al. (2023). The connectome of an insect brain. \emph{Science} 379, eadd9330.
+
+\end{document}

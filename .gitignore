@@ -1,0 +1,30 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+src/flywire_atavism.egg-info/
+
+# Data (large, downloaded separately)
+data/raw/
+data/processed/
+
+# Generated outputs
+outputs/
+
+# Manuscript build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.feather
+
+# Godot cache
+.godot/
+
+# Freebuff metadata
+.freebuff/
+
+# OS
+.DS_Store
